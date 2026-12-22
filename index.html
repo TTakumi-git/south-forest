@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08191d">
 <title>双葉の灯り ｜ 南の森</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23133238'/%3E%3Cpath fill='%23c0ef84' d='M3 5q10 0 10 9 0-11 9-11 0 9-8 11v7h-2v-7Q3 13 3 5'/%3E%3C/svg%3E">
@@ -33,7 +33,7 @@ button,#pad{position:absolute;display:none;align-items:center;justify-content:ce
    story panels use the extra screen area available on a phone. */
 #scene{position:absolute;inset:0}
 .mobile-only,[hidden]{display:none!important}
-canvas,button,#pad{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+canvas,button,#pad,#help{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 body{-webkit-user-select:none;overscroll-behavior:none}
 button:active{filter:brightness(1.2)}
 .phone{
@@ -132,7 +132,7 @@ button:active{filter:brightness(1.2)}
   .phone #jump{right:5%;bottom:calc(clamp(10px,9cqh,112px) + 26px)}
   .phone #dash{right:calc(8% + clamp(62px,19vw,94px))}
   .phone #center{right:10px;top:9px}
-  .phone[data-state="1"] #hint:not(:empty){top:calc(var(--bar) + var(--pic) + 6px);left:2%;transform:none;width:calc(96% - 78px);max-width:none;background:none;line-height:1.5;text-align:left}
+  .phone[data-state="1"] #hint:not(:empty){top:calc(var(--bar) + var(--pic) + 6px);left:2%;transform:none;width:calc(96% - 116px);max-width:none;background:none;line-height:1.5;text-align:left}
   .phone[data-state="2"] #returning{top:calc(var(--bar) + var(--pic) + 15px)}
   .phone #help{
     display:flex!important;position:absolute;top:23%;left:6%;right:6%;height:21%;text-align:center;
@@ -176,7 +176,7 @@ button:active{filter:brightness(1.2)}
   <div id="returning" class="mobile-only">夕暮れ　家路につく</div>
   <div id="controls" class="mobile-only">
     <div id="pad" aria-label="移動スティック"><i></i></div>
-    <button id="center" aria-label="視点を背後に戻す">背後</button>
+    <button id="center" aria-label="視点リセット。向きとズームを元に戻す">視点リセット</button>
     <button id="dash" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M13 5l7 7-7 7"/></svg>ダッシュ</button>
     <button id="jump" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v15M5 21h14"/></svg>ジャンプ</button>
     <div id="help">スワイプで見回す<br>２本指で拡大・縮小</div>
@@ -187,6 +187,13 @@ button:active{filter:brightness(1.2)}
 <script>
 const el = id => document.getElementById(id);
 const canvas=el("unity-canvas"), root=canvas.closest("main"), labels=el("labels");
+// Safari can handle a pinch as page zoom independently of pointer events.
+// Leave single-finger scrolling in the story panel and button taps intact.
+function preventPageZoom(e){
+  if(e.cancelable && (e.type!=="touchmove" || e.touches.length>1))e.preventDefault();
+}
+for(const type of ["gesturestart","gesturechange","touchmove"])
+  root.addEventListener(type,preventPageZoom,{capture:true,passive:false});
 let touch=navigator.maxTouchPoints>0 || matchMedia("(any-pointer: coarse)").matches;
 function applyTouch(){
   root.classList.add("phone");
@@ -202,6 +209,7 @@ ctx.textAlign="center";
 ctx.textBaseline="middle";
 let stage=-1, pending=0, stick=null,previousStage=-1;
 const fingers=new Map();
+let pinchStart=null;
 const axes=[0,0,0,0,0,0,0], pad=el("pad");
 // Discrete actions persist through a quick keydown/keyup pair between two Unity frames.
 const held=new Set(), tapped=new Set();
@@ -236,9 +244,14 @@ function keyboard(event){
 }
 window.addEventListener("keydown",keyboard,true);
 window.addEventListener("keyup",keyboard,true);
+function cancelCameraInput(){
+  fingers.clear();
+  pinchStart=null;
+  axes[2]=axes[3]=axes[6]=0;
+}
 function release(){
   stick=null;
-  fingers.clear();
+  cancelCameraInput();
   document.querySelectorAll(".pressed").forEach(b=>b.classList.remove("pressed"));
   held.clear();tapped.clear();
   axes.fill(0);
@@ -255,7 +268,7 @@ function showPanel(s){
   if(s===0 || s===3 || paused){
     put("kicker",paused?"南 の 森　／　操作案内":s===0?"南 の 森　 朝 06:00":"南 の 森　 夕 18:00");
     put("title",paused?"ひと休み":s===0?"双葉の灯り":"ただいま！");
-    put("bodyText",paused?"左のスティックで移動。右のボタンでジャンプとダッシュ。\n景色をなぞって見回し、２本指でズーム。「背後」で視点を戻せます。":
+    put("bodyText",paused?"左のスティックで移動。右のボタンでジャンプとダッシュ。\n景色をなぞって見回し、２本指でズーム。「視点リセット」で向きと距離が戻ります。":
       s===0?"「今夜は、ぼくが道を照らすよ」\n日暮れに光る双葉を集めて、帰ってくる父さんと母さんを迎えよう。":"");
     put("detail",paused?"地図の黄緑は双葉。正午の青い蝶でダッシュ距離が2倍！":s===0?"探索は３分間　／　夕方に自動で帰宅":"");
     put("proceed",paused?"戻る":s===0?"森へ出発":"もう一度");
@@ -296,7 +309,11 @@ window.southForest={
     const lines=text.split("\n");
     lines.forEach((line,i)=>ctx.fillText(line,x+w/2,y+h/2+(i-(lines.length-1)/2)*size*1.48,w));
   },
-  buttons(){const v=pending;pending=0;return v},
+  buttons(){
+    // Unity reads the zoom axis after ResetView in the same frame.
+    if(pending & 64)cancelCameraInput();
+    const v=pending;pending=0;return v;
+  },
   axis(i){
     if(i===7)return touch?1:0;
     if(i===2 || i===3 || i===6){const v=axes[i];axes[i]=0;return v}
@@ -349,13 +366,23 @@ canvas.addEventListener("wheel",e=>{
   e.preventDefault();
 },{passive:false});
 canvas.oncontextmenu=e=>e.preventDefault();
+function fingerGap(a,b){
+  // Limit the ratio when fingers nearly meet or cross.
+  return Math.max(40,Math.hypot(a.x-b.x,a.y-b.y));
+}
 for(const surface of [canvas,el("help")]){
   surface.addEventListener("pointerdown",e=>{
     if((stage!==1 && stage!==5) || (e.pointerType==="mouse" && e.button!==2))return;
     if(stage===5 && e.pointerType==="touch"){press(128);return}
     if(fingers.size>=2)return;
+    const first=fingers.values().next().value;
+    const finger={x:e.clientX,y:e.clientY,surface,type:e.pointerType};
+    if(first){
+      if(first.surface!==surface || first.type!=="touch" || finger.type!=="touch")return;
+      pinchStart=fingerGap(first,finger);
+    }
     surface.setPointerCapture(e.pointerId);
-    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    fingers.set(e.pointerId,finger);
   });
   surface.addEventListener("pointermove",e=>{
     const finger=fingers.get(e.pointerId);
@@ -365,13 +392,23 @@ for(const surface of [canvas,el("help")]){
       axes[3]+=(e.clientY-finger.y)*180/canvas.clientWidth;
     }else{
       const other=Array.from(fingers.values()).find(p=>p!==finger);
-      const from=Math.hypot(finger.x-other.x,finger.y-other.y);
-      const to=Math.hypot(e.clientX-other.x,e.clientY-other.y);
-      if(from>10 && to>10)axes[6]+=Math.log(to/from)/.12;
+      let from=fingerGap(finger,other);
+      const to=fingerGap({x:e.clientX,y:e.clientY},other);
+      // Ignore jitter until the total spread changes deliberately, even on slow pinches.
+      if(pinchStart!==null){
+        const delta=to-pinchStart, threshold=Math.max(8,pinchStart*.04);
+        if(Math.abs(delta)>threshold){
+          from=pinchStart+Math.sign(delta)*threshold;
+          pinchStart=null;
+        }
+      }
+      if(pinchStart===null)axes[6]+=Math.log(to/from)/.12;
     }
     finger.x=e.clientX;finger.y=e.clientY;
   });
-  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>fingers.delete(e.pointerId);
+  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{
+    if(fingers.delete(e.pointerId))pinchStart=null;
+  };
 }
 function steer(e){
   if(stick!==e.pointerId)return;
