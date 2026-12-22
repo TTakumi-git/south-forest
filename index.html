@@ -169,12 +169,12 @@ function fail(detail){
   el("status").textContent=location.protocol==="file:"?"Unity版はWebサーバーから開いてください。":"読み込めませんでした。"+String(detail).slice(0,160);
 }
 const loader=document.createElement("script");
-loader.src="Build/41152ca0132b4e3052034b3b11f8b8c3.loader.js";
+loader.src="Build/48180875c12d8aa1a9fde08a01fc694e.loader.js";
 loader.onerror=()=>fail("Build フォルダーを確認してください。");
 loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:"Build/4aa1c2b5a066da7ad7caab666ccf4f82.data.unityweb",
-  frameworkUrl:"Build/b7bc6d92d8bdddf7e923166436b7e122.framework.js.unityweb",
-  codeUrl:"Build/2b527c49a255f128d9c463860192bd40.wasm.unityweb",
+  dataUrl:"Build/dd8d2ff5a5c780a4a1ac63c7408eb604.data.unityweb",
+  frameworkUrl:"Build/6f8e5898ff74ab3775d5e4e3ff70e279.framework.js.unityweb",
+  codeUrl:"Build/8c73376d47dd1ce25c31dda2ad65c4fd.wasm.unityweb",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"DefaultCompany",
   productName:"TOP_after_story",
