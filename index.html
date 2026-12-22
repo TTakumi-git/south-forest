@@ -257,7 +257,7 @@ function showPanel(s){
     put("title",paused?"ひと休み":s===0?"双葉の灯り":"ただいま！");
     put("bodyText",paused?"左のスティックで移動。右のボタンでジャンプとダッシュ。\n景色をなぞって見回し、２本指でズーム。「背後」で視点を戻せます。":
       s===0?"「今夜は、ぼくが道を照らすよ」\n日暮れに光る双葉を集めて、帰ってくる父さんと母さんを迎えよう。":"");
-    put("detail",paused?"地図の黄緑は双葉。正午の青い蝶で速さが1.5倍！":s===0?"探索は３分間　／　夕方に自動で帰宅":"");
+    put("detail",paused?"地図の黄緑は双葉。正午の青い蝶でダッシュ距離が2倍！":s===0?"探索は３分間　／　夕方に自動で帰宅":"");
     put("proceed",paused?"戻る":s===0?"森へ出発":"もう一度");
   }
 }
@@ -287,7 +287,7 @@ window.southForest={
     put("destination",status?"蝶　"+status:"");
     if(seconds>171 && !message)message="左で移動　景色をなぞって見回す";
     if(minutes>=720 && minutes<744 && status && !status.includes("×") && message)
-      message+="\n青い蝶に触れると速さが1.5倍！";
+      message+="\n青い蝶に触れると夕方までダッシュ距離が2倍！";
     put("hint",message);
   },
   label(x,y,w,h,text,size,rgb){
@@ -396,12 +396,12 @@ function fail(detail){
   el("status").textContent=location.protocol==="file:"?"Unity版はWebサーバーから開いてください。":"読み込めませんでした。"+String(detail).slice(0,160);
 }
 const loader=document.createElement("script");
-loader.src="Build/ee70d940c94a7d01f0ff748e15d6e760.loader.js";
+loader.src="Build/f35dacb397f1fbabdfed6c61c0c23690.loader.js";
 loader.onerror=()=>fail("Build フォルダーを確認してください。");
 loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:"Build/3170f143494d9f7068c1cbc117abcc73.data.unityweb",
+  dataUrl:"Build/7495b8ff79f54d54720aed3e4a888b92.data.unityweb",
   frameworkUrl:"Build/c33a0fd6e2623501ba14de7fabe73f59.framework.js.unityweb",
-  codeUrl:"Build/1fdf5a2b10e11de5af96a2e46f0d068e.wasm.unityweb",
+  codeUrl:"Build/c690df59189107eb2217dbe04c0ca9df.wasm.unityweb",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"DefaultCompany",
   productName:"TOP_after_story",
