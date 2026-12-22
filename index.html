@@ -29,35 +29,179 @@ button,#pad{position:absolute;display:none;align-items:center;justify-content:ce
 [data-state="0"] #full,[data-state="3"] #full{left:7.4%}
 [data-state="2"] .tool,[data-state="5"] .tool,[data-state="4"] #full,.tool[hidden],#loading[hidden]{display:none}
 [data-state="4"] #pause{right:2%;top:3%;width:9%;font-size:1.7cqw}
-@media(any-pointer:coarse){
-  [data-state="1"] .touch{display:flex;bottom:10%;width:11cqw;height:11cqw;font-size:1.9cqw;background:#0b2d38ae;border:.23cqw solid #f6f6d586;border-radius:50%}
-  [data-state="1"] #pad{left:4%;width:15cqw;height:15cqw}
-  #pad i{background:#ffefc3bd;border-radius:50%;width:6.6cqw;height:6.6cqw}
-  #dash{right:15%} #jump{right:3%}
+/* Keep the forest at its native aspect ratio. Only the touch controls and
+   story panels use the extra screen area available on a phone. */
+#scene{position:absolute;inset:0}
+.mobile-only,[hidden]{display:none!important}
+canvas,button,#pad{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{-webkit-user-select:none;overscroll-behavior:none}
+button:active{filter:brightness(1.2)}
+.phone{
+  position:fixed;inset:0;width:auto;height:auto;aspect-ratio:auto;
+  container-type:size;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#205247,#0e2b2e 74%);
+  --safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);
+  --safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);
+  --box:#0d2832f2;--gold:#ffd47b;--mint:#a9efbc;
+}
+.phone #scene{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(100vw,177.77778vh);width:min(100cqw,177.77778cqh);aspect-ratio:16/9}
+.phone #loading{font-size:15px;padding:18px}
+.phone #loading h1{font-size:clamp(28px,6vw,46px)}
+.phone progress{height:10px;width:min(62vw,310px)}
+.phone #go,.phone #labels{display:none}
+.phone button,.phone #pad{box-shadow:0 3px 0 #051d2259,inset 0 0 0 1px #ffffff4a;border-radius:14px;color:#fffbdf;font-size:14px}
+.phone button:active,.phone button.pressed{filter:brightness(1.24);translate:0 2px}
+.phone .tool{min-width:44px;min-height:44px;width:auto;height:auto;top:auto;left:auto;right:auto;padding:0 10px;background:#0a2734dc}
+.phone #full{right:auto;bottom:max(10px,var(--safeB));left:calc(12px + var(--safeL));font-size:23px}
+.phone #pause{right:auto;bottom:max(10px,var(--safeB));left:calc(64px + var(--safeL));font-size:18px}
+.phone[data-state="1"] #pause{top:33%;bottom:auto;left:auto;right:calc(var(--safeR) + 10px)}
+.phone[data-state="1"] #full,.phone[data-state="4"] #pause,.phone:not([data-state]) .tool{display:none}
+.phone:is([data-state="0"],[data-state="3"],[data-state="4"]) #story{
+  display:flex!important;position:absolute;flex-direction:column;justify-content:safe center;text-align:center;
+  right:calc(3% + var(--safeR));top:50%;transform:translateY(-50%);width:min(46%,435px);
+  max-height:calc(100% - var(--safeT) - var(--safeB) - 12px);overflow:auto;touch-action:pan-y;
+  padding:clamp(10px,4cqh,26px) clamp(12px,2.4cqw,26px);gap:clamp(4px,2.3cqh,14px);
+  background:var(--box);border:1px solid #729990;border-radius:17px;box-shadow:0 10px 30px #00101750
+}
+#story>*{flex:none;margin:0}
+#kicker{font-size:12px;letter-spacing:.15em;color:#abdcc9}
+#story h1{font-size:clamp(22px,7cqh,34px);line-height:1.25;letter-spacing:.05em}
+#story p{font-size:clamp(13px,3.8cqh,16px);line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+#story small{font-size:clamp(12px,3.2cqh,15px);color:var(--mint)}
+#story .choices{display:flex;gap:9px}
+#story button{position:static;display:flex;flex:1;min-height:44px;background:var(--gold);color:#12352f;font-size:16px}
+#story #restart{background:#284a4a;color:#f9ecca;font-size:13px}
+.phone[data-state="1"] #touchHud{display:flex!important;position:absolute;left:calc(10px + var(--safeL));top:calc(8px + var(--safeT));flex-direction:column;gap:4px;pointer-events:none;align-items:start}
+#touchHud>div,#hint,#returning{background:var(--box);padding:6px 11px;border-radius:11px;line-height:1.28;font-size:13px}
+#timeLeft{color:var(--gold);font-size:17px;font-variant-numeric:tabular-nums}
+#dayTime{margin-left:9px;color:#c2e1da;font-size:12px}
+#leafCount{color:#c5fa88}
+#destination{color:#88f6ff}
+#destination:empty{display:none}
+.phone[data-state="1"] #hint:not(:empty),.phone[data-state="2"] #returning{
+  display:block!important;position:absolute;top:calc(8px + var(--safeT));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:calc(100% - 280px - var(--safeL) - var(--safeR));text-align:center;pointer-events:none;white-space:pre-line
+}
+.phone[data-state="2"] #returning{top:78%;max-width:90%}
+.phone[data-state="1"] #controls{display:block!important;position:absolute;inset:0;pointer-events:none}
+#controls>*{pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.phone #pad,.phone .action{
+  width:clamp(52px,18cqh,84px);aspect-ratio:1;bottom:calc(15px + var(--safeB));border-radius:50%;
+  background:#102936be;border:2px solid #efffedb8;flex-direction:column;gap:2px;
+  font-size:clamp(11px,3.4cqh,14px);text-shadow:0 1px 2px #092c34
+}
+.phone #pad{
+  width:clamp(92px,30cqh,148px);left:calc(var(--safeL) + 18px);background:radial-gradient(circle,#0b21298a 45%,#09232cd6);
+  border:2px solid #efffedbc
+}
+#pad i{width:43%;height:43%;border-radius:50%;background:linear-gradient(#fff2c4,#efb953);box-shadow:0 3px 0 #86582e,0 4px 10px #133b49a8}
+#pad::before,#pad::after{content:"";position:absolute;inset:8%;background:#fff8d1ad;clip-path:polygon(44% 7%,50% 0,56% 7%,44% 7%,44% 93%,56% 93%,50% 100%,44% 93%)}
+#pad::after{transform:rotate(90deg)}
+.phone #jump{right:calc(var(--safeR) + 15px);bottom:calc(var(--safeB) + 36px);border-color:#ffda83;background:#644916d9}
+.phone #dash{right:calc(var(--safeR) + clamp(52px,18cqh,84px) + 24px)}
+.action svg{width:40%;height:38%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#center{position:absolute;right:calc(var(--safeR) + 61px);top:33%;height:44px;padding:0 12px;background:#0a2734d9}
+#help{display:none!important}
+@media(max-height:320px) and (orientation:landscape){
+  .phone #story #kicker{display:none}
+  .phone #story p{line-height:1.3;font-size:12px}
+  .phone #story{gap:5px!important;padding:8px 12px!important}
+  .phone #touchHud>div{padding:4px 7px}
+}
+@media(max-aspect-ratio:11/10){
+  .phone{--pic:min(56.25cqw,45cqh);--bar:calc(var(--safeT) + 58px);--storyTop:clamp(0px,calc((100cqh - var(--pic) - 350px)*.37),14cqh)}
+  .phone #scene{width:auto;height:var(--pic);top:calc(var(--safeT) + var(--storyTop));transform:translateX(-50%)}
+  .phone:is([data-state="1"],[data-state="2"],[data-state="5"]) #scene{top:var(--bar)}
+  .phone:is([data-state="0"],[data-state="3"],[data-state="4"]) #story{
+    top:calc(var(--safeT) + var(--storyTop) + var(--pic) + 12px);right:50%;transform:translateX(50%);width:min(92%,470px);
+    max-height:calc(100% - var(--storyTop) - var(--pic) - var(--safeB) - var(--safeT) - 20px);
+    gap:clamp(6px,1.8cqh,16px);padding:clamp(12px,2.7cqh,24px)
+  }
+  .phone #story p{font-size:clamp(13px,3.85vw,17px)}
+  .phone #story h1{font-size:clamp(24px,7vw,32px)}
+  .phone #story small{font-size:13px}
+  .phone #full,.phone #pause{top:calc(var(--safeT) + 7px);bottom:auto;left:auto;right:10px}
+  .phone #full{right:62px}
+  .phone[data-state="1"] #pause{top:calc(var(--safeT) + 7px);right:9px}
+  .phone[data-state="1"] #touchHud{top:var(--safeT);left:6px;right:56px;height:58px;flex-direction:row;align-items:center;gap:1px}
+  .phone #touchHud>div{background:none;padding:2px 6px;font-size:13px}
+  .phone #dayTime{display:block;margin:0;font-size:11px}
+  .phone #destination{margin-left:auto}
+  .phone[data-state="1"] #controls{top:calc(var(--bar) + var(--pic));bottom:var(--safeB)}
+  .phone #pad{width:clamp(95px,32vw,150px);left:5%;bottom:clamp(10px,9cqh,112px)}
+  .phone .action{width:clamp(62px,19vw,94px);bottom:clamp(10px,9cqh,112px);font-size:12px}
+  .phone #jump{right:5%;bottom:calc(clamp(10px,9cqh,112px) + 26px)}
+  .phone #dash{right:calc(8% + clamp(62px,19vw,94px))}
+  .phone #center{right:10px;top:9px}
+  .phone[data-state="1"] #hint:not(:empty){top:calc(var(--bar) + var(--pic) + 6px);left:2%;transform:none;width:calc(96% - 78px);max-width:none;background:none;line-height:1.5;text-align:left}
+  .phone[data-state="2"] #returning{top:calc(var(--bar) + var(--pic) + 15px)}
+  .phone #help{
+    display:flex!important;position:absolute;top:23%;left:6%;right:6%;height:21%;text-align:center;
+    background:linear-gradient(90deg,#102d30aa,#31565080,#102d30aa);
+    border:1px solid #b6f4d732;border-radius:22px;font-size:13px;line-height:1.7;letter-spacing:.03em;color:#c6e7d2
+  }
+  .phone #help::before,.phone #help::after{content:"‹";font:24px serif;color:#ffdc8f;margin:0 7%}
+  .phone #help::after{content:"›"}
+}
+@media(max-aspect-ratio:11/10) and (max-height:700px){
+  .phone #help{display:none!important}
+  .phone #pad,.phone .action{bottom:14px;width:clamp(48px,17vw,14cqh)}
+  .phone #pad{width:min(25vw,17cqh)}
+  .phone #jump{bottom:25px}
+  .phone #story{padding:10px!important;gap:5px!important}
 }
 </style>
 </head>
 <body>
 <main aria-label="双葉の灯り">
-  <canvas id="unity-canvas" tabindex="0" width="960" height="540" aria-label="南の森。Enterで出発、WASDで移動、Spaceでジャンプ、Shiftでダッシュ、Tabで休憩"></canvas>
-  <canvas id="labels" aria-hidden="true" width="1920" height="1080"></canvas>
+  <div id="scene"><canvas id="unity-canvas" tabindex="0" width="960" height="540" aria-label="南の森。Enterで出発、WASDで移動、Spaceでジャンプ、Shiftでダッシュ、Tabで休憩"></canvas>
+  <canvas id="labels" aria-hidden="true" width="1920" height="1080"></canvas></div>
   <button id="go" aria-label="森へ出発"></button>
   <button class="tool" id="pause" aria-label="休憩と操作案内">Ⅱ</button>
   <button class="tool" id="full" aria-label="全画面">⛶</button>
-  <div id="pad" class="touch"><i></i></div>
-  <button id="dash" class="touch">ダッシュ</button>
-  <button id="jump" class="touch">ジャンプ</button>
+  <section id="story" class="mobile-only">
+    <small id="kicker"></small>
+    <h1 id="title"></h1>
+    <p id="bodyText"></p>
+    <small id="detail"></small>
+    <div class="choices">
+      <button id="restart" hidden>朝からやり直す</button>
+      <button id="proceed">森へ出発</button>
+    </div>
+  </section>
+  <div id="touchHud" class="mobile-only">
+    <div><span id="timeLeft"></span><span id="dayTime"></span></div>
+    <div id="leafCount"></div><div id="destination"></div>
+  </div>
+  <div id="hint" class="mobile-only" role="status"></div>
+  <div id="returning" class="mobile-only">夕暮れ　家路につく</div>
+  <div id="controls" class="mobile-only">
+    <div id="pad" aria-label="移動スティック"><i></i></div>
+    <button id="center" aria-label="視点を背後に戻す">背後</button>
+    <button id="dash" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M13 5l7 7-7 7"/></svg>ダッシュ</button>
+    <button id="jump" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v15M5 21h14"/></svg>ジャンプ</button>
+    <div id="help">スワイプで見回す<br>２本指で拡大・縮小</div>
+  </div>
   <div id="loading" role="status"><span>南 の 森</span><h1>双葉の灯り</h1>
     <progress max="1" value="0"></progress><p id="status">朝の支度をしています…</p></div>
 </main>
 <script>
 const el = id => document.getElementById(id);
-const canvas=el("unity-canvas"), root=canvas.parentElement, labels=el("labels");
+const canvas=el("unity-canvas"), root=canvas.closest("main"), labels=el("labels");
+let touch=navigator.maxTouchPoints>0 || matchMedia("(any-pointer: coarse)").matches;
+function applyTouch(){
+  root.classList.add("phone");
+  canvas.setAttribute("aria-label","南の森。左のスティックで移動、景色をなぞって視点変更。２本指で拡大・縮小");
+}
+if(touch)applyTouch();
+else window.addEventListener("pointerdown",e=>{
+  if(!touch && e.pointerType==="touch"){touch=true;applyTouch();showPanel(stage)}
+},true);
 const ctx=labels.getContext("2d");
 ctx.scale(4,4);
 ctx.textAlign="center";
 ctx.textBaseline="middle";
-let stage=-1, pending=0, drag=null, stick=null;
+let stage=-1, pending=0, stick=null,previousStage=-1;
+const fingers=new Map();
 const axes=[0,0,0,0,0,0,0], pad=el("pad");
 // Discrete actions persist through a quick keydown/keyup pair between two Unity frames.
 const held=new Set(), tapped=new Set();
@@ -93,21 +237,58 @@ function keyboard(event){
 window.addEventListener("keydown",keyboard,true);
 window.addEventListener("keyup",keyboard,true);
 function release(){
-  stick=drag=null;
+  stick=null;
+  fingers.clear();
+  document.querySelectorAll(".pressed").forEach(b=>b.classList.remove("pressed"));
   held.clear();tapped.clear();
   axes.fill(0);
   pad.firstElementChild.style.transform="";
 }
+function put(id,text){
+  const node=el(id);
+  if(node.textContent!==text)node.textContent=text;
+}
+function showPanel(s){
+  if(!touch)return;
+  const paused=s===4;
+  el("restart").hidden=!paused || (previousStage!==1 && previousStage!==5);
+  if(s===0 || s===3 || paused){
+    put("kicker",paused?"南 の 森　／　操作案内":s===0?"南 の 森　 朝 06:00":"南 の 森　 夕 18:00");
+    put("title",paused?"ひと休み":s===0?"双葉の灯り":"ただいま！");
+    put("bodyText",paused?"左のスティックで移動。右のボタンでジャンプとダッシュ。\n景色をなぞって見回し、２本指でズーム。「背後」で視点を戻せます。":
+      s===0?"「今夜は、ぼくが道を照らすよ」\n日暮れに光る双葉を集めて、帰ってくる父さんと母さんを迎えよう。":"");
+    put("detail",paused?"地図の黄緑は双葉。正午の青い蝶で速さが1.5倍！":s===0?"探索は３分間　／　夕方に自動で帰宅":"");
+    put("proceed",paused?"戻る":s===0?"森へ出発":"もう一度");
+  }
+}
+const two=n=>String(n).padStart(2,"0");
 window.southForest={
   frame(s){
-    ctx.clearRect(0,0,480,270);
+    if(!touch)ctx.clearRect(0,0,480,270);
     if(stage===s)return;
+    previousStage=stage;
     stage=s;
     release();
+    showPanel(s);
     root.dataset.state=String(s);
     el("pause").textContent=s===4?"戻る":"Ⅱ";
     el("go").setAttribute("aria-label",s===3?"もう一度":"森へ出発");
     el("loading").hidden=true;
+  },
+  mobile(seconds,minutes,count,status,message){
+    if(stage===3){
+      put("title","ただいま！　"+count+" 本");
+      put("bodyText",message);put("detail",status);
+      return;
+    }
+    put("timeLeft",Math.floor(seconds/60)+":"+two(seconds%60));
+    put("dayTime",two(Math.floor(minutes/60))+":"+two(minutes%60));
+    put("leafCount","双葉 "+count+" 本");
+    put("destination",status?"蝶　"+status:"");
+    if(seconds>171 && !message)message="左で移動　景色をなぞって見回す";
+    if(minutes>=720 && minutes<744 && status && !status.includes("×") && message)
+      message+="\n青い蝶に触れると速さが1.5倍！";
+    put("hint",message);
   },
   label(x,y,w,h,text,size,rgb){
     ctx.fillStyle="#"+rgb.toString(16).padStart(6,"0");
@@ -117,6 +298,7 @@ window.southForest={
   },
   buttons(){const v=pending;pending=0;return v},
   axis(i){
+    if(i===7)return touch?1:0;
     if(i===2 || i===3 || i===6){const v=axes[i];axes[i]=0;return v}
     const [positive,negative]=pairs[i];
     const down=k=>held.has(k)||tapped.has(k);
@@ -126,8 +308,26 @@ window.southForest={
     return result+(axes[i]||0);
   }
 };
-for(const [id,bit] of [["pause",1],["go",2],["dash",4],["jump",8]]){
-  el(id).onclick=()=>{pending|=bit;canvas.focus({preventScroll:true})};
+function press(bit){
+  pending|=bit;
+  canvas.focus({preventScroll:true});
+}
+el("go").onclick=()=>press(2);
+el("pause").onclick=()=>press(1);
+el("proceed").onclick=()=>press(stage===4?1:2);
+el("restart").onclick=()=>press(32);
+// Respond immediately, including a second thumb while steering.
+for(const [id,bit] of [["dash",4],["jump",8],["center",64]]){
+  const button=el(id);
+  button.onpointerdown=e=>{
+    if(stage!==1 || e.button!==0)return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    button.classList.add("pressed");
+    press(bit);
+  };
+  button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>button.classList.remove("pressed");
+  button.onclick=e=>{if(e.detail===0)press(bit)};
 }
 el("full").hidden=!document.fullscreenEnabled;
 el("full").onclick=async()=>{
@@ -135,51 +335,78 @@ el("full").onclick=async()=>{
   catch{el("full").hidden=true}
   canvas.focus({preventScroll:true});
 };
-window.addEventListener("blur",()=>{release();pending=stage===1||stage===5?16:0});
+function suspend(){
+  release();
+  pending=stage===1||stage===5?16:0;
+}
+window.addEventListener("blur",suspend);
+window.addEventListener("pagehide",suspend);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)suspend()});
+window.addEventListener("orientationchange",release);
 canvas.addEventListener("wheel",e=>{
   if((stage!==1 && stage!==5) || e.ctrlKey || e.metaKey)return;
   axes[6]-=Math.sign(e.deltaY);
   e.preventDefault();
 },{passive:false});
 canvas.oncontextmenu=e=>e.preventDefault();
-canvas.addEventListener("pointerdown",e=>{
-  if((stage!==1 && stage!==5) || (e.pointerType==="mouse" && e.button!==2))return;
-  canvas.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
-});
-canvas.addEventListener("pointermove",e=>{
-  if(!drag || drag.id!==e.pointerId)return;
-  axes[2]+=(e.clientX-drag.x)*180/canvas.clientWidth;
-  axes[3]+=(e.clientY-drag.y)*180/canvas.clientWidth;
-  drag.x=e.clientX;drag.y=e.clientY;
-});
-canvas.onlostpointercapture=()=>drag=null;
+for(const surface of [canvas,el("help")]){
+  surface.addEventListener("pointerdown",e=>{
+    if((stage!==1 && stage!==5) || (e.pointerType==="mouse" && e.button!==2))return;
+    if(stage===5 && e.pointerType==="touch"){press(128);return}
+    if(fingers.size>=2)return;
+    surface.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  });
+  surface.addEventListener("pointermove",e=>{
+    const finger=fingers.get(e.pointerId);
+    if(!finger)return;
+    if(fingers.size===1){
+      axes[2]+=(e.clientX-finger.x)*180/canvas.clientWidth;
+      axes[3]+=(e.clientY-finger.y)*180/canvas.clientWidth;
+    }else{
+      const other=Array.from(fingers.values()).find(p=>p!==finger);
+      const from=Math.hypot(finger.x-other.x,finger.y-other.y);
+      const to=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+      if(from>10 && to>10)axes[6]+=Math.log(to/from)/.12;
+    }
+    finger.x=e.clientX;finger.y=e.clientY;
+  });
+  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>fingers.delete(e.pointerId);
+}
 function steer(e){
   if(stick!==e.pointerId)return;
   const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-  const limit=r.width*.31,length=Math.max(limit,Math.hypot(x,y));
-  axes[0]=x/length;axes[1]=-y/length;
+  const limit=r.width*.31,length=Math.hypot(x,y);
+  const amount=Math.max(0,Math.min(1,(length/limit-.12)/.88));
+  axes[0]=amount*x/Math.max(1,length);
+  axes[1]=-amount*y/Math.max(1,length);
   pad.firstElementChild.style.transform="translate("+axes[0]*limit+"px,"+(-axes[1]*limit)+"px)";
 }
-pad.onpointerdown=e=>{stick=e.pointerId;pad.setPointerCapture(stick);steer(e)};
+pad.onpointerdown=e=>{
+  if(stick!==null||stage!==1)return;
+  e.preventDefault();stick=e.pointerId;pad.setPointerCapture(stick);steer(e);
+};
 pad.onpointermove=steer;
-pad.onlostpointercapture=()=>{stick=null;axes[0]=axes[1]=0;pad.firstElementChild.style.transform=""};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+  if(e.pointerId!==stick)return;
+  stick=null;axes[0]=axes[1]=0;pad.firstElementChild.style.transform="";
+};
 function fail(detail){
   el("loading").hidden=false;
   el("status").textContent=location.protocol==="file:"?"Unity版はWebサーバーから開いてください。":"読み込めませんでした。"+String(detail).slice(0,160);
 }
 const loader=document.createElement("script");
-loader.src="Build/48180875c12d8aa1a9fde08a01fc694e.loader.js";
+loader.src="Build/3cc6c217f9e4d286e0e8077b74c6c802.loader.js";
 loader.onerror=()=>fail("Build フォルダーを確認してください。");
 loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:"Build/dd8d2ff5a5c780a4a1ac63c7408eb604.data.unityweb",
-  frameworkUrl:"Build/6f8e5898ff74ab3775d5e4e3ff70e279.framework.js.unityweb",
-  codeUrl:"Build/8c73376d47dd1ce25c31dda2ad65c4fd.wasm.unityweb",
+  dataUrl:"Build/918f2b70ba47586566b3a5711edb6354.data.unityweb",
+  frameworkUrl:"Build/6184ce6ebc227c8086b94a9d8635259a.framework.js.unityweb",
+  codeUrl:"Build/853342abe15bf5fe4280886c1fa5ee0f.wasm.unityweb",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"DefaultCompany",
   productName:"TOP_after_story",
   productVersion:"1.0",
-  devicePixelRatio:Math.min(1.5,window.devicePixelRatio || 1)
+  devicePixelRatio:Math.min(touch?1:1.5,window.devicePixelRatio || 1)
 },p=>{document.querySelector("progress").value=p}).then(()=>canvas.focus({preventScroll:true})).catch(fail);
 document.head.appendChild(loader);
 </script>
