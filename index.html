@@ -27,7 +27,7 @@ button,#pad{position:absolute;display:none;align-items:center;justify-content:ce
 [data-state="1"] #pause,[data-state="1"] #full{top:33%}
 [data-state="0"] .tool,[data-state="3"] .tool{top:89%;left:1.7%}
 [data-state="0"] #full,[data-state="3"] #full{left:7.4%}
-[data-state="2"] .tool,[data-state="4"] #full,.tool[hidden],#loading[hidden]{display:none}
+[data-state="2"] .tool,[data-state="5"] .tool,[data-state="4"] #full,.tool[hidden],#loading[hidden]{display:none}
 [data-state="4"] #pause{right:2%;top:3%;width:9%;font-size:1.7cqw}
 @media(any-pointer:coarse){
   [data-state="1"] .touch{display:flex;bottom:10%;width:11cqw;height:11cqw;font-size:1.9cqw;background:#0b2d38ae;border:.23cqw solid #f6f6d586;border-radius:50%}
@@ -58,10 +58,10 @@ ctx.scale(4,4);
 ctx.textAlign="center";
 ctx.textBaseline="middle";
 let stage=-1, pending=0, drag=null, stick=null;
-const axes=[0,0,0,0], pad=el("pad");
+const axes=[0,0,0,0,0,0,0], pad=el("pad");
 // Discrete actions persist through a quick keydown/keyup pair between two Unity frames.
 const held=new Set(), tapped=new Set();
-const actions={Tab:1,Escape:1,Enter:2,NumpadEnter:2,ShiftLeft:4,ShiftRight:4,Space:8,KeyR:32,KeyC:64};
+const actions={Tab:1,Escape:1,Enter:2,NumpadEnter:2,ShiftLeft:4,ShiftRight:4,Space:8,KeyR:32,KeyC:64,KeyF:128};
 const pairs=[[["KeyD","ArrowRight"],["KeyA","ArrowLeft"]],[["KeyW","ArrowUp"],["KeyS","ArrowDown"]],
              null,null,[["KeyE"],["KeyQ"]],[["KeyH"],[]]];
 const movement=new Set(pairs.flat(2));
@@ -117,7 +117,7 @@ window.southForest={
   },
   buttons(){const v=pending;pending=0;return v},
   axis(i){
-    if(i===2 || i===3){const v=axes[i];axes[i]=0;return v}
+    if(i===2 || i===3 || i===6){const v=axes[i];axes[i]=0;return v}
     const [positive,negative]=pairs[i];
     const down=k=>held.has(k)||tapped.has(k);
     const result=Number(positive.some(down))-Number(negative.some(down));
@@ -135,10 +135,15 @@ el("full").onclick=async()=>{
   catch{el("full").hidden=true}
   canvas.focus({preventScroll:true});
 };
-window.addEventListener("blur",()=>{release();pending=stage===1?16:0});
+window.addEventListener("blur",()=>{release();pending=stage===1||stage===5?16:0});
+canvas.addEventListener("wheel",e=>{
+  if((stage!==1 && stage!==5) || e.ctrlKey || e.metaKey)return;
+  axes[6]-=Math.sign(e.deltaY);
+  e.preventDefault();
+},{passive:false});
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener("pointerdown",e=>{
-  if(stage!==1 || (e.pointerType==="mouse" && e.button!==2))return;
+  if((stage!==1 && stage!==5) || (e.pointerType==="mouse" && e.button!==2))return;
   canvas.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
 });
@@ -164,12 +169,12 @@ function fail(detail){
   el("status").textContent=location.protocol==="file:"?"Unity版はWebサーバーから開いてください。":"読み込めませんでした。"+String(detail).slice(0,160);
 }
 const loader=document.createElement("script");
-loader.src="Build/5c5850f4bcda325210e100c4b3f21fbb.loader.js";
+loader.src="Build/41152ca0132b4e3052034b3b11f8b8c3.loader.js";
 loader.onerror=()=>fail("Build フォルダーを確認してください。");
 loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:"Build/63d4038bee99f19d143ce7aa53c6cc67.data.unityweb",
-  frameworkUrl:"Build/992019893af530db3a32163a662d9622.framework.js.unityweb",
-  codeUrl:"Build/4166f5f8bd457ba1e1b6a359ce9e6cb8.wasm.unityweb",
+  dataUrl:"Build/4aa1c2b5a066da7ad7caab666ccf4f82.data.unityweb",
+  frameworkUrl:"Build/b7bc6d92d8bdddf7e923166436b7e122.framework.js.unityweb",
+  codeUrl:"Build/2b527c49a255f128d9c463860192bd40.wasm.unityweb",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"DefaultCompany",
   productName:"TOP_after_story",
