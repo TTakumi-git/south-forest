@@ -22,6 +22,10 @@ button,#pad{position:absolute;display:none;align-items:center;justify-content:ce
 #go{left:57.5%;top:75.185%;width:32.3%;height:7.78%;background:transparent}
 [data-state="0"] #go,[data-state="3"] #go{display:flex}
 #go:hover{outline:.25cqw solid #fff4bc}
+.level{top:58.148%;width:17.292%;height:7.778%;background:transparent}
+#easy{left:55.833%} #normal{left:74.167%}
+main:not(.phone):is([data-state="0"],[data-state="3"]) .level{display:flex}
+.level:hover{outline:.25cqw solid #fff4bc}
 .tool{top:5%;width:4.8%;height:8.5%;display:flex}
 #pause{right:7.4%} #full{right:1.7%;font-size:3.3cqw}
 [data-state="1"] #pause,[data-state="1"] #full{top:33%}
@@ -70,6 +74,9 @@ button:active{filter:brightness(1.2)}
 #story .choices{display:flex;gap:9px}
 #story button{position:static;display:flex;flex:1;min-height:44px;background:var(--gold);color:#12352f;font-size:16px}
 #story #restart{background:#284a4a;color:#f9ecca;font-size:13px}
+#modes button{color:#cde4db;background:#234547;font-size:14px}
+#modes [aria-pressed="true"]{color:#12352f;background:#bcf77b}
+#story #modeHint{color:#fff8da}
 .phone[data-state="1"] #touchHud{display:flex!important;position:absolute;left:calc(10px + var(--safeL));top:calc(8px + var(--safeT));flex-direction:column;gap:4px;pointer-events:none;align-items:start}
 #touchHud>div,#hint,#returning{background:var(--box);padding:6px 11px;border-radius:11px;line-height:1.28;font-size:13px}
 #timeLeft{color:var(--gold);font-size:17px;font-variant-numeric:tabular-nums}
@@ -98,6 +105,8 @@ button:active{filter:brightness(1.2)}
 #pad::after{transform:rotate(90deg)}
 .phone #jump{right:calc(var(--safeR) + 15px);bottom:calc(var(--safeB) + 36px);border-color:#ffda83;background:#644916d9}
 .phone #dash{right:calc(var(--safeR) + clamp(52px,18cqh,84px) + 24px)}
+.phone #sword{right:calc(var(--safeR) + 2 * clamp(52px,18cqh,84px) + 33px);border-color:#9df4ff;background:#125873e8}
+.phone:not([data-mode="1"]) #sword{display:none}
 .action svg{width:40%;height:38%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 #center{position:absolute;right:calc(var(--safeR) + 61px);top:33%;height:44px;padding:0 12px;background:#0a2734d9}
 #help{display:none!important}
@@ -131,6 +140,7 @@ button:active{filter:brightness(1.2)}
   .phone .action{width:clamp(62px,19vw,94px);bottom:clamp(10px,9cqh,112px);font-size:12px}
   .phone #jump{right:5%;bottom:calc(clamp(10px,9cqh,112px) + 26px)}
   .phone #dash{right:calc(8% + clamp(62px,19vw,94px))}
+  .phone #sword{right:5%;bottom:calc(clamp(10px,9cqh,112px) + clamp(62px,19vw,94px) + 36px)}
   .phone #center{right:10px;top:9px}
   .phone[data-state="1"] #hint:not(:empty){top:calc(var(--bar) + var(--pic) + 6px);left:2%;transform:none;width:calc(96% - 116px);max-width:none;background:none;line-height:1.5;text-align:left}
   .phone[data-state="2"] #returning{top:calc(var(--bar) + var(--pic) + 15px)}
@@ -141,20 +151,25 @@ button:active{filter:brightness(1.2)}
   }
   .phone #help::before,.phone #help::after{content:"‹";font:24px serif;color:#ffdc8f;margin:0 7%}
   .phone #help::after{content:"›"}
+  .phone[data-mode="1"] #help{right:calc(9% + clamp(62px,19vw,94px));top:19%;height:19%}
 }
 @media(max-aspect-ratio:11/10) and (max-height:700px){
   .phone #help{display:none!important}
   .phone #pad,.phone .action{bottom:14px;width:clamp(48px,17vw,14cqh)}
   .phone #pad{width:min(25vw,17cqh)}
   .phone #jump{bottom:25px}
+  .phone #sword{bottom:calc(33px + clamp(48px,17vw,14cqh))}
+  .phone #dash{right:calc(8% + clamp(48px,17vw,14cqh))}
   .phone #story{padding:10px!important;gap:5px!important}
 }
 </style>
 </head>
 <body>
 <main aria-label="双葉の灯り">
-  <div id="scene"><canvas id="unity-canvas" tabindex="0" width="960" height="540" aria-label="南の森。Enterで出発、WASDで移動、Spaceでジャンプ、Shiftでダッシュ、Tabで休憩"></canvas>
+  <div id="scene"><canvas id="unity-canvas" tabindex="0" width="960" height="540" aria-label="南の森。左右で難易度選択、Enterで出発、WASDで移動、Jで剣、Spaceでジャンプ、Shiftでダッシュ、Tabで休憩"></canvas>
   <canvas id="labels" aria-hidden="true" width="1920" height="1080"></canvas></div>
+  <button id="easy" class="level" aria-label="イージー"></button>
+  <button id="normal" class="level" aria-label="ノーマル"></button>
   <button id="go" aria-label="森へ出発"></button>
   <button class="tool" id="pause" aria-label="休憩と操作案内">Ⅱ</button>
   <button class="tool" id="full" aria-label="全画面">⛶</button>
@@ -163,6 +178,11 @@ button:active{filter:brightness(1.2)}
     <h1 id="title"></h1>
     <p id="bodyText"></p>
     <small id="detail"></small>
+    <div id="modes" class="choices" role="group" aria-label="難易度">
+      <button id="easyPhone">イージー</button>
+      <button id="normalPhone">ノーマル</button>
+    </div>
+    <small id="modeHint"></small>
     <div class="choices">
       <button id="restart" hidden>朝からやり直す</button>
       <button id="proceed">森へ出発</button>
@@ -177,6 +197,7 @@ button:active{filter:brightness(1.2)}
   <div id="controls" class="mobile-only">
     <div id="pad" aria-label="移動スティック"><i></i></div>
     <button id="center" aria-label="視点リセット。向きとズームを元に戻す">視点リセット</button>
+    <button id="sword" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14 17 3l5-1-1 5-11 10M5 12l7 7m-4-3-5 5m-1-2 3 3"/></svg>剣</button>
     <button id="dash" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7M13 5l7 7-7 7"/></svg>ダッシュ</button>
     <button id="jump" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v15M5 21h14"/></svg>ジャンプ</button>
     <div id="help">スワイプで見回す<br>２本指で拡大・縮小</div>
@@ -213,7 +234,7 @@ let pinchStart=null;
 const axes=[0,0,0,0,0,0,0], pad=el("pad");
 // Discrete actions persist through a quick keydown/keyup pair between two Unity frames.
 const held=new Set(), tapped=new Set();
-const actions={Tab:1,Escape:1,Enter:2,NumpadEnter:2,ShiftLeft:4,ShiftRight:4,Space:8,KeyR:32,KeyC:64,KeyF:128};
+const actions={Tab:1,Escape:1,Enter:2,NumpadEnter:2,ShiftLeft:4,ShiftRight:4,Space:8,KeyR:32,KeyC:64,KeyF:128,KeyJ:1024};
 const pairs=[[["KeyD","ArrowRight"],["KeyA","ArrowLeft"]],[["KeyW","ArrowUp"],["KeyS","ArrowDown"]],
              null,null,[["KeyE"],["KeyQ"]],[["KeyH"],[]]];
 const movement=new Set(pairs.flat(2));
@@ -237,6 +258,10 @@ function keyboard(event){
   event.stopImmediatePropagation();
   if(event.type==="keyup")return;
   if(event.repeat)return;
+  if(stage===0 || stage===3){
+    if(key==="ArrowLeft" || key==="KeyA"){choose(false);return}
+    if(key==="ArrowRight" || key==="KeyD"){choose(true);return}
+  }
   if(movement.has(key)){held.add(key);tapped.add(key);return}
   if(stage===4 && actions[key]===2)pending|=1;
   else if(stage===0 && key==="Space")pending|=2;
@@ -264,24 +289,35 @@ function put(id,text){
 function showPanel(s){
   if(!touch)return;
   const paused=s===4;
+  el("modes").hidden=paused;
+  el("modeHint").hidden=paused;
+  const normal=root.dataset.mode==="1";
+  put("modeHint",normal?"魔物は「剣」で２回たたこう！":"魔物のいない森をのんびり探索");
   el("restart").hidden=!paused || (previousStage!==1 && previousStage!==5);
   if(s===0 || s===3 || paused){
     put("kicker",paused?"南 の 森　／　操作案内":s===0?"南 の 森　 朝 06:00":"南 の 森　 夕 18:00");
     put("title",paused?"ひと休み":s===0?"双葉の灯り":"ただいま！");
     put("bodyText",paused?"左のスティックで移動。右のボタンでジャンプとダッシュ。\n景色をなぞって見回し、２本指でズーム。「視点リセット」で向きと距離が戻ります。":
-      s===0?"「今夜は、ぼくが道を照らすよ」\n日暮れに光る双葉を集めて、帰ってくる父さんと母さんを迎えよう。":"");
-    put("detail",paused?"地図の黄緑は双葉。正午の青い蝶でダッシュ距離が2倍！":s===0?"探索は３分間　／　夕方に自動で帰宅":"");
+      s===0?"「今夜は、ぼくが道を照らすよ」\n日暮れに光る双葉を集めて、\n帰ってくる父さんと母さんを迎えよう。":"");
+    put("detail",paused?(normal?"魔物は「剣」で２回たたこう！　":"")+"地図の黄緑は双葉。正午の青い蝶でダッシュ距離が2倍！":s===0?"探索は３分間　／　夕方に自動で帰宅":"");
     put("proceed",paused?"戻る":s===0?"森へ出発":"もう一度");
   }
 }
 const two=n=>String(n).padStart(2,"0");
 window.southForest={
-  frame(s){
+  frame(s,mode=0){
     if(!touch)ctx.clearRect(0,0,480,270);
-    if(stage===s)return;
-    previousStage=stage;
-    stage=s;
-    release();
+    if(stage===s && root.dataset.mode===String(mode))return;
+    if(stage!==s){
+      previousStage=stage;
+      stage=s;
+      release();
+    }
+    root.dataset.mode=String(mode);
+    for(const suffix of ["","Phone"]){
+      el("easy"+suffix).setAttribute("aria-pressed",String(mode===0));
+      el("normal"+suffix).setAttribute("aria-pressed",String(mode===1));
+    }
     showPanel(s);
     root.dataset.state=String(s);
     el("pause").textContent=s===4?"戻る":"Ⅱ";
@@ -329,12 +365,23 @@ function press(bit){
   pending|=bit;
   canvas.focus({preventScroll:true});
 }
+function choose(normal){
+  pending&=~(256|512);
+  press(normal?512:256);
+}
+for(const suffix of ["","Phone"]){
+  el("easy"+suffix).onclick=()=>choose(false);
+  el("normal"+suffix).onclick=()=>choose(true);
+}
+canvas.addEventListener("pointerdown",e=>{
+  if((stage===1 || stage===5) && e.pointerType==="mouse" && e.button===0)press(1024);
+});
 el("go").onclick=()=>press(2);
 el("pause").onclick=()=>press(1);
 el("proceed").onclick=()=>press(stage===4?1:2);
 el("restart").onclick=()=>press(32);
 // Respond immediately, including a second thumb while steering.
-for(const [id,bit] of [["dash",4],["jump",8],["center",64]]){
+for(const [id,bit] of [["dash",4],["jump",8],["center",64],["sword",1024]]){
   const button=el(id);
   button.onpointerdown=e=>{
     if(stage!==1 || e.button!==0)return;
@@ -433,12 +480,12 @@ function fail(detail){
   el("status").textContent=location.protocol==="file:"?"Unity版はWebサーバーから開いてください。":"読み込めませんでした。"+String(detail).slice(0,160);
 }
 const loader=document.createElement("script");
-loader.src="Build/f35dacb397f1fbabdfed6c61c0c23690.loader.js";
+loader.src="Build/a8cfb7cb7e317a264fd88e699ccf5141.loader.js";
 loader.onerror=()=>fail("Build フォルダーを確認してください。");
 loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:"Build/7495b8ff79f54d54720aed3e4a888b92.data.unityweb",
-  frameworkUrl:"Build/c33a0fd6e2623501ba14de7fabe73f59.framework.js.unityweb",
-  codeUrl:"Build/c690df59189107eb2217dbe04c0ca9df.wasm.unityweb",
+  dataUrl:"Build/ebcc8a9094b75974dd4c6d884da2a481.data.unityweb",
+  frameworkUrl:"Build/8637a402bd4bbbdc51893e3c30bef78b.framework.js.unityweb",
+  codeUrl:"Build/0bdbe89606dab23d3b5dc9b6548945f1.wasm.unityweb",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"DefaultCompany",
   productName:"TOP_after_story",
